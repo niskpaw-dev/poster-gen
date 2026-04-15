@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mosque Prompt Generator | V8 Final</title>
+    <style>
+        :root {
+            --primary-glow: #00d2ff;
+            --secondary-glow: #3a7bd5;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            background-attachment: fixed;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, var(--glass-bg) 0%, transparent 75%);
+            animation: rotate 25s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--primary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full { grid-column: span 2; }
+
+        .form-group { display: flex; flex-direction: column; }
+
+        label {
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-glow);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, var(--secondary-glow), var(--primary-glow));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+            grid-column: span 2;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 210, 255, 0.4);
+        }
+
+        .output-area {
+            margin-top: 40px;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-glow);
+            grid-column: span 2;
+            display: none;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--primary-glow);
+            color: var(--primary-glow);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-glow);
+            color: #000;
+        }
+
+        #finalPrompt {
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .full { grid-column: span 1; }
+            .btn-generate { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Poster Prompt Generator</h1>
+
+    <div class="grid">
+        <div class="form-group full">
+            <label>Tajuk Utama</label>
+            <input type="text" id="mainTitle" placeholder="Contoh: KULIAH MAGHRIB PERDANA">
+        </div>
+
+        <div class="form-group">
+            <label>Sub Tajuk</label>
+            <input type="text" id="subTitle" placeholder="Contoh: KITAB RIYADHUS SALIHIN">
+        </div>
+
+        <div class="form-group">
+            <label>Nama Penceramah</label>
+            <input type="text" id="speakerName" placeholder="Contoh: USTAZ RUMAIZI BIN AHMAD">
+        </div>
+
+        <div class="form-group full">
+            <label>Deskripsi Fizikal Penceramah (Untuk AI)</label>
+            <input type="text" id="speakerDesc" placeholder="Cth: Lelaki Melayu, berkacamata, memakai jubah dan songkok">
+        </div>
+
+        <div class="form-group full">
+            <label>Deskripsi Logo Masjid (Untuk AI)</label>
+            <input type="text" id="logoDesc" placeholder="Cth: Logo abstrak masjid berwarna hijau emas">
+        </div>
+
+        <div class="form-group">
+            <label>Tarikh</label>
+            <input type="date" id="eventDate">
+        </div>
+
+        <div class="form-group">
+            <label>Masa</label>
+            <input type="time" id="eventTime">
+        </div>
+
+        <div class="form-group full">
+            <label>Lokasi / Tempat</label>
+            <input type="text" id="venue" placeholder="Contoh: MASJID JAMEK AS SOLIHIN">
+        </div>
+
+        <div class="form-group">
+            <label>Call to Action (CTA)</label>
+            <input type="text" id="cta" placeholder="Contoh: Semua Ahli Kariah Dijemput Hadir">
+        </div>
+
+        <div class="form-group">
+            <label>Social Media Handle</label>
+            <input type="text" id="social" placeholder="Contoh: @masjidtempatan">
+        </div>
+
+        <div class="form-group">
+            <label>Saiz / Format</label>
+            <select id="aspectRatio">
+                <option value="Portrait (4:5)">IG/FB Portrait (4:5)</option>
+                <option value="Square (1:1)">Social Media Square (1:1)</option>
+                <option value="Landscape (16:9)">TV / Monitor (16:9)</option>
+                <option value="Vertical (9:16)">Stories / Reels (9:16)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Palet Warna (60-30-10)</label>
+            <select id="colorPalette">
+                <option value="Navy Blue background, Cream details, Vibrant Orange highlights">Classic (Navy, Cream, Orange)</option>
+                <option value="Emerald Green background, Soft White details, Gold highlights">Islamic Royal (Green, White, Gold)</option>
+                <option value="Charcoal Grey background, Light Grey details, Bright Yellow highlights">Modern (Grey, White, Yellow)</option>
+                <option value="Soft Beige background, Dark Brown details, Deep Green highlights">Earth Tones (Beige, Brown, Green)</option>
+            </select>
+        </div>
+
+        <div class="form-group full">
+            <label>Tema Estetika Visual</label>
+            <select id="visualTheme">
+                <option value="Modern architecture with glass surfaces and ambient lighting">Modern & Futuristik</option>
+                <option value="Traditional mosque interior with intricate wood carvings and lanterns">Tradisional & Klasik</option>
+                <option value="Serene garden with water reflections and lush greenery">Nature & Ketenangan</option>
+                <option value="Dramatic night scene with glowing minarets and moonlight">Cinematic Night</option>
+            </select>
+        </div>
+
+        <button class="btn-generate" onclick="generate()">Jana Prompt Final</button>
+
+        <div class="output-area" id="outputArea">
+            <div class="output-header">
+                <span style="color: var(--primary-glow); font-weight: bold;">Hasil Prompt:</span>
+                <button class="copy-btn" onclick="copyText()">Salin Kod</button>
+            </div>
+            <div id="finalPrompt"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatDay(dateStr) {
+        if (!dateStr) return "[TARIKH]";
+        const d = new Date(dateStr);
+        const days = ["AHAD", "ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU"];
+        const months = ["JANUARI", "FEBRUARI", "MAC", "APRIL", "MEI", "JUN", "JULAI", "OGOS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DISEMBER"];
+        return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function formatTime(timeStr) {
+        if (!timeStr) return "[MASA]";
+        let [h, m] = timeStr.split(':');
+        h = parseInt(h);
+        const p = h >= 19 || h < 5 ? "MALAM" : h >= 13 ? "PETANG" : h >= 11 ? "TENGAH HARI" : "PAGI";
+        return `${h % 12 || 12}.${m} ${p}`;
+    }
+
+    function generate() {
+        const title = document.getElementById('mainTitle').value || "MAJLIS ILMU";
+        const sub = document.getElementById('subTitle').value || "TAZKIRAH";
+        const speaker = document.getElementById('speakerName').value || "PENCERAMAH";
+        const sDesc = document.getElementById('speakerDesc').value || "A professional Malay man in modest attire";
+        const lDesc = document.getElementById('logoDesc').value || "A professional mosque logo";
+        const date = formatDay(document.getElementById('eventDate').value);
+        const time = formatTime(document.getElementById('eventTime').value);
+        const venue = document.getElementById('venue').value || "LOKASI";
+        const cta = document.getElementById('cta').value || "DIJEMPUT HADIR";
+        const social = document.getElementById('social').value || "@socmed";
+        const ratio = document.getElementById('aspectRatio').value;
+        const colors = document.getElementById('colorPalette').value;
+        const theme = document.getElementById('visualTheme').value;
+
+        const prompt = `A highly aesthetic and professional event poster in ${ratio} aspect ratio. 
+        
+The background features ${theme}, creating a serene and premium atmosphere. 
+        
+The composition follows a clean visual hierarchy: 
+1. At the top center, large and bold prominent typography for the title: "${title}".
+2. Directly below, slightly smaller elegant text for: "${sub}" and "${speaker}".
+3. A photorealistic portrait of ${sDesc} is harmoniously integrated into the design.
+4. Information block at the lower section clearly displays Date: "${date}", Time: "${time}", and Venue: "${venue}".
+5. A prominent and eye-catching highlighted section for the call-to-action: "${cta}".
+6. Minimalist footer text for social media: "${social}".
+7. A subtle professional visual of ${lDesc} integrated into the top corner.
+
+Color scheme: ${colors}. The design uses ample negative space to ensure high legibility and a sophisticated feel. Sharp focus, masterpiece quality, clean layout, no text distortions.
+
+---
+Negative Prompt: blurry, distorted faces, messy handwriting, typos, technical labels, margins, grid lines, over-engineering, chaotic layout, watermarks.`;
+
+        document.getElementById('finalPrompt').innerText = prompt;
+        document.getElementById('outputArea').style.display = 'block';
+    }
+
+    function copyText() {
+        const text = document.getElementById('finalPrompt').innerText;
+        navigator.clipboard.writeText(text).then(() => alert("Prompt telah disalin ke clipboard!"));
+    }
+</script>
+
+</body>
+</html>
